@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import L from 'leaflet';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
+import { getCarPhoto } from './carImages.js';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 const ROLE_LABELS = { owner_admin: 'Owner / Admin', staff: 'Staff', customer: 'Customer' };
@@ -48,6 +49,16 @@ function dateInput(offsetDays = 0) {
 }
 function formatStatus(status) { return status.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 function initialPage(role) { return role === 'customer' ? 'cars' : role === 'staff' ? 'bookings' : 'overview'; }
+
+function CarPhoto({ car, imageClassName, iconSize = 48, showSource = false }) {
+  const [failed, setFailed] = useState(false);
+  const photo = getCarPhoto(car);
+  if (!photo || failed) return <CarFront size={iconSize} />;
+  return <>
+    <img className={imageClassName} src={photo.src} alt={`${car.brand} ${car.model}`} loading="lazy" onError={() => setFailed(true)} />
+    {showSource && photo.source && <a className="car-photo-source" href={photo.source} target="_blank" rel="noreferrer" aria-label={`Image source for ${car.brand} ${car.model}`}>Photo source</a>}
+  </>;
+}
 
 function AccountDialog({ mode, setMode, onClose, onSignedIn }) {
   const [busy, setBusy] = useState(false);
@@ -136,12 +147,6 @@ function PublicHome({ onSignedIn }) {
     finally { setLoadingCars(false); }
   }
 
-  const previewImages = [
-    'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=85',
-    'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85',
-    'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=85',
-  ];
-
   return <main className="public-site">
     <header className="public-header">
       <a className="public-brand" href="#home" aria-label="Wayfare home"><span className="public-brand-mark"><CarFront size={21} /></span><span>wayfare<span className="brand-period">.</span></span></a>
@@ -161,8 +166,8 @@ function PublicHome({ onSignedIn }) {
     <section className="fleet-section" id="fleet">
       <div className="public-section-heading"><div><p className="public-kicker">A GOOD PLACE TO START</p><h2 className="public-serif">Find your kind of drive.</h2></div><p>Choose from well-kept cars for quick city trips, long weekends, and everything between.</p></div>
       {carError && <p className="fleet-notice" role="status">{carError}</p>}
-      {loadingCars ? <div className="fleet-loading">Checking what’s available…</div> : cars.length ? <div className="public-car-grid">{(showAllCars ? cars : cars.slice(0, 3)).map((car, index) => <article className="public-car" key={car.id}>
-        <div className="public-car-image"><img src={car.photo_url || previewImages[index % previewImages.length]} alt={`${car.brand} ${car.model}`} loading="lazy" /><span>{car.vehicle_type}</span></div>
+      {loadingCars ? <div className="fleet-loading">Checking what’s available…</div> : cars.length ? <div className="public-car-grid">{(showAllCars ? cars : cars.slice(0, 3)).map((car) => <article className="public-car" key={car.id}>
+        <div className="public-car-image"><CarPhoto car={car} imageClassName="public-car-photo" showSource /><span>{car.vehicle_type}</span></div>
         <div className="public-car-details"><div><h3>{car.brand} {car.model}</h3><p>{car.year} · {car.seats} seats · {car.transmission}</p></div><span className="car-availability">{car.status === 'available' ? 'Available' : formatStatus(car.status)}</span></div>
         <div className="public-car-bottom"><p><strong>{money(car.daily_rate_without_driver)}</strong><span> / day</span></p><button onClick={() => setAccountMode('register')} aria-label={`Book ${car.brand} ${car.model}`} title="Create an account to book"><ArrowRight size={18} /></button></div>
       </article>)}</div> : <div className="fleet-empty"><CarFront size={24} /><div><h3>{carError ? 'Fleet is temporarily unavailable' : 'The next great drive is nearly here.'}</h3><p>{carError ? 'Please check back soon.' : 'Our team is getting the cars ready. Check back soon to see the fleet.'}</p></div></div>}
@@ -285,7 +290,7 @@ function FleetPage({ cars, user, filters, setFilters, onRefresh, notify }) {
         <select value={filters.fuel} onChange={(event) => setFilters({ ...filters, fuel: event.target.value })}><option value="">All fuel</option><option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option></select>
         <select value={filters.seats} onChange={(event) => setFilters({ ...filters, seats: event.target.value })}><option value="">Any seats</option><option value="4">4+</option><option value="5">5+</option><option value="7">7+</option></select>
       </section>
-      {cars.length ? <div className="table-wrap"><table className="data-table"><thead><tr><th>Vehicle</th><th>Type / details</th><th>Daily rates</th><th>Condition</th><th>Service / insurance</th><th>Availability</th>{editable && <th>Actions</th>}</tr></thead><tbody>{cars.map((car) => <tr key={car.id}><td><div className="flex items-center gap-3"><span className="table-car-icon">{car.photo_url ? <img src={car.photo_url} alt="" /> : <CarFront size={20} />}</span><div><p className="font-semibold">{car.brand} {car.model}</p><p className="mt-1 text-xs text-[#839084]">{car.registration_number} · {car.year}</p></div></div></td><td><p>{car.vehicle_type} · {car.seats} seats</p><p className="mt-1 text-xs text-[#839084]">{car.fuel_type} · {car.transmission}</p><p className="mt-1 text-xs text-[#839084]">{Number(car.odometer_km).toLocaleString('en-IN')} km</p></td><td><p>{money(car.daily_rate_without_driver)} <span className="text-xs text-[#839084]">self</span></p><p className="mt-1">{money(car.daily_rate_with_driver)} <span className="text-xs text-[#839084]">with driver</span></p></td><td><span className={`status-pill ${car.condition_status === 'needs_repair' ? 'maintenance' : car.condition_status === 'fair' ? 'requested' : 'available'}`}>{formatStatus(car.condition_status)}</span><p className="mt-1 max-w-[190px] text-xs text-[#839084]">{car.condition_notes || 'No condition notes'}</p><p className="mt-1 text-[10px] text-[#9aa49a]">Checked {shortDate(car.condition_checked_at)}</p></td><td><p className="text-xs">Service: {shortDate(car.service_due_date)}</p><p className="mt-1 text-xs">Insurance: {shortDate(car.insurance_due_date)}</p></td><td><span className={`status-pill ${car.status}`}>{formatStatus(car.status)}</span></td>{editable && <td><div className="flex flex-wrap gap-2"><button className="table-action" onClick={() => { setEditing(car); setShowForm(true); }}>Edit</button>{!['booked', 'on_trip'].includes(car.status) && <button className="table-action" onClick={() => toggleMaintenance(car)}>{car.status === 'maintenance' ? 'Mark available' : 'Maintenance'}</button>}<button className="table-action danger" onClick={() => retireCar(car)}>Retire</button></div></td>}</tr>)}</tbody></table></div> : <EmptyState title="No cars match these filters" detail="Clear a filter or add a vehicle to begin building your fleet." />}
+      {cars.length ? <div className="table-wrap"><table className="data-table"><thead><tr><th>Vehicle</th><th>Type / details</th><th>Daily rates</th><th>Condition</th><th>Service / insurance</th><th>Availability</th>{editable && <th>Actions</th>}</tr></thead><tbody>{cars.map((car) => <tr key={car.id}><td><div className="flex items-center gap-3"><span className="table-car-icon"><CarPhoto car={car} imageClassName="table-car-photo" iconSize={20} /></span><div><p className="font-semibold">{car.brand} {car.model}</p><p className="mt-1 text-xs text-[#839084]">{car.registration_number} · {car.year}</p></div></div></td><td><p>{car.vehicle_type} · {car.seats} seats</p><p className="mt-1 text-xs text-[#839084]">{car.fuel_type} · {car.transmission}</p><p className="mt-1 text-xs text-[#839084]">{Number(car.odometer_km).toLocaleString('en-IN')} km</p></td><td><p>{money(car.daily_rate_without_driver)} <span className="text-xs text-[#839084]">self</span></p><p className="mt-1">{money(car.daily_rate_with_driver)} <span className="text-xs text-[#839084]">with driver</span></p></td><td><span className={`status-pill ${car.condition_status === 'needs_repair' ? 'maintenance' : car.condition_status === 'fair' ? 'requested' : 'available'}`}>{formatStatus(car.condition_status)}</span><p className="mt-1 max-w-[190px] text-xs text-[#839084]">{car.condition_notes || 'No condition notes'}</p><p className="mt-1 text-[10px] text-[#9aa49a]">Checked {shortDate(car.condition_checked_at)}</p></td><td><p className="text-xs">Service: {shortDate(car.service_due_date)}</p><p className="mt-1 text-xs">Insurance: {shortDate(car.insurance_due_date)}</p></td><td><span className={`status-pill ${car.status}`}>{formatStatus(car.status)}</span></td>{editable && <td><div className="flex flex-wrap gap-2"><button className="table-action" onClick={() => { setEditing(car); setShowForm(true); }}>Edit</button>{!['booked', 'on_trip'].includes(car.status) && <button className="table-action" onClick={() => toggleMaintenance(car)}>{car.status === 'maintenance' ? 'Mark available' : 'Maintenance'}</button>}<button className="table-action danger" onClick={() => retireCar(car)}>Retire</button></div></td>}</tr>)}</tbody></table></div> : <EmptyState title="No cars match these filters" detail="Clear a filter or add a vehicle to begin building your fleet." />}
     </div>
   );
 }
@@ -453,7 +458,7 @@ function CustomerCars({ cars, user, onRefresh, onBooked, notify, assistantDraft,
       <div className="booking-filter-grid secondary-filters"><label className="search-field"><Search size={16} /><input placeholder="Search car, brand or model" value={filters.search} onChange={(event) => setFilters({ ...filters, search: event.target.value })} /></label><select value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })}><option value="">Any type</option><option>Sedan</option><option>SUV</option><option>Hatchback</option><option>Van</option></select><select value={filters.seats} onChange={(event) => setFilters({ ...filters, seats: event.target.value })}><option value="">Any seats</option><option value="4">4+</option><option value="5">5+</option><option value="7">7+</option></select><select value={filters.fuel} onChange={(event) => setFilters({ ...filters, fuel: event.target.value })}><option value="">Any fuel</option><option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option></select><label className="field-label price-filter">Max ₹ / day<input className="field-input" type="number" min="0" value={filters.max_price} onChange={(event) => setFilters({ ...filters, max_price: event.target.value })} placeholder="No limit" /></label></div>
     </section>
     {cars.length ? <div className="car-grid">{cars.map((car) => <article key={car.id} className="car-card">
-      <div className="car-visual">{car.photo_url ? <img src={car.photo_url} alt={`${car.brand} ${car.model}`} /> : <CarFront size={48} strokeWidth={1.2} />}<span>{car.vehicle_type}</span></div>
+      <div className="car-visual"><CarPhoto car={car} imageClassName="car-visual-photo" showSource /><span>{car.vehicle_type}</span></div>
       <div className="p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold">{car.brand} {car.model}</h3><p className="mt-1 text-xs text-[#829084]">{car.year} · {car.registration_number}</p></div><span className="status-pill available">Available</span></div>
         <div className="mt-4 flex gap-4 text-xs text-[#68766b]"><span>{car.seats} seats</span><span>{car.fuel_type}</span><span>{car.transmission}</span></div>
         <div className="mt-4 border-t border-[#e4e9e2] pt-3"><p className="text-xs text-[#849084]">FROM</p><p className="mt-0.5 font-semibold">{money(car.daily_rate_without_driver)} <span className="font-normal text-[#849084]">/ day</span></p></div>

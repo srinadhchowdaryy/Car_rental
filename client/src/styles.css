@@ -127,6 +127,7 @@ button, input { font: inherit; }
 .data-table tbody tr:hover { background: #fafbf9; }
 .table-car-icon { display: grid; width: 42px; height: 34px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 4px; background: #edf2eb; color: #41634b; }
 .table-car-icon img { width: 100%; height: 100%; object-fit: cover; }
+.table-car-icon svg { width: 20px; height: 20px; }
 .table-action { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 4px; background: transparent; padding: 5px 6px; color: #466849; font-size: 11px; font-weight: 600; cursor: pointer; }
 .table-action:hover { background: #eef3eb; }
 .table-action.danger { color: #a15344; }
@@ -146,6 +147,7 @@ button, input { font: inherit; }
 .car-card { overflow: hidden; border: 1px solid #e1e7df; border-radius: 7px; background: #fcfdfb; }
 .car-visual { position: relative; display: grid; height: 142px; place-items: center; overflow: hidden; background: #e9eee7; color: #47644e; }
 .car-visual img { width: 100%; height: 100%; object-fit: cover; }
+.car-photo-source { position: absolute; z-index: 2; right: 9px; bottom: 9px; border-radius: 3px; background: rgba(251, 252, 250, .92); padding: 4px 6px; color: #425747; font-size: 9px; line-height: 1.2; text-decoration: underline; }
 .car-visual > span { position: absolute; bottom: 9px; left: 10px; border-radius: 3px; background: rgba(251,252,250,.92); padding: 4px 7px; color: #425747; font-size: 9px; font-weight: 700; text-transform: uppercase; }
 .modal-backdrop { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; overflow-y: auto; background: rgba(23, 36, 28, .48); padding: 20px; }
 .booking-modal { width: min(100%, 650px); max-height: calc(100vh - 40px); overflow-y: auto; border: 1px solid #dce4d9; border-radius: 8px; background: #fbfcfa; padding: 22px; box-shadow: 0 18px 50px rgba(16, 34, 24, .2); }
@@ -323,6 +325,7 @@ button, input { font: inherit; }
 .public-car-image { position: relative; height: 210px; overflow: hidden; background: #e4e9e5; }
 .public-car-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .public-car:hover .public-car-image img { transform: scale(1.035); }
+.public-car-image > svg { position: absolute; inset: 0; width: 48px; height: 48px; margin: auto; color: #688078; }
 .public-car-image > span { position: absolute; bottom: 11px; left: 12px; border-radius: 2px; background: #faf9f5; padding: 6px 9px; color: #45585b; font-size: 9px; font-weight: 700; text-transform: uppercase; }
 .public-car-details { display: flex; min-height: 73px; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px 9px; }
 .public-car-details h3 { color: #293a3e; font-size: 14px; font-weight: 700; }
