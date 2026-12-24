@@ -24,6 +24,10 @@ The API listens on port 4000. Set `CLIENT_ORIGIN` if the frontend is served from
 
 The production API service also serves the built React client from the same origin. Build with `npm ci && npm run build --workspace client` and start with `npm run start --workspace server`. Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD` in the host environment. Run `npm run db:migrate --workspace server` and `npm run db:create-owner --workspace server` once from the deployed service. The client uses same-origin API paths in production, so `VITE_API_URL` is not required.
 
+## Android APK
+
+The Capacitor Android wrapper loads the deployed Wayfare site and requires an internet connection. Push to `main` or manually run the **Build Android APK** GitHub Actions workflow. Download the `wayfare-debug-apk` artifact, extract `app-debug.apk`, and install it on the phone. For a local Android build, open `client/android` in Android Studio with JDK 21 installed.
+
 ## Local Accounts
 
 The copied example environment creates this local owner account when seeded:

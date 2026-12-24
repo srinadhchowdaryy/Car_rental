@@ -1,0 +1,10 @@
+{
+  "appId": "com.wayfare.carrental",
+  "appName": "Wayfare",
+  "webDir": "dist",
+  "server": {
+    "url": "https://car-rental-df1e.onrender.com",
+    "cleartext": false,
+    "allowNavigation": ["car-rental-df1e.onrender.com"]
+  }
+}
