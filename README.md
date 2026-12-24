@@ -20,6 +20,10 @@ Wayfare is a single-garage car rental management app with role-based access for 
 
 The API listens on port 4000. Set `CLIENT_ORIGIN` if the frontend is served from a different origin. The browser session is an HTTP-only JWT cookie; each authenticated request reloads the active account and current role from PostgreSQL. Role permissions are enforced by API middleware.
 
+## Production Deployment
+
+The production API service also serves the built React client from the same origin. Build with `npm ci && npm run build --workspace client` and start with `npm run start --workspace server`. Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD` in the host environment. Run `npm run db:migrate --workspace server` and `npm run db:create-owner --workspace server` once from the deployed service. The client uses same-origin API paths in production, so `VITE_API_URL` is not required.
+
 ## Local Accounts
 
 The copied example environment creates this local owner account when seeded:

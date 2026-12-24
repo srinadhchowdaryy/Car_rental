@@ -9,7 +9,7 @@ import L from 'leaflet';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
 import { getCarPhoto } from './carImages.js';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:4000');
 const ROLE_LABELS = { owner_admin: 'Owner / Admin', staff: 'Staff', customer: 'Customer' };
 const CURRENCY = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 const TODAY = new Date().toISOString().slice(0, 10);

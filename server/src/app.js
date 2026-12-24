@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
+import { fileURLToPath } from 'node:url';
 import authRoutes from './auth.routes.js';
 import fleetRoutes from './fleet.routes.js';
 import bookingRoutes from './bookings.routes.js';
@@ -15,8 +16,17 @@ import accountRoutes from './accounts.routes.js';
 import { query } from './db.js';
 
 export const app = express();
+const clientDistPath = fileURLToPath(new URL('../../client/dist/', import.meta.url));
+const clientIndexPath = fileURLToPath(new URL('../../client/dist/index.html', import.meta.url));
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      imgSrc: ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'", 'https:'],
+    },
+  },
+}));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173', credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
@@ -38,6 +48,16 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/assistant', assistantRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/accounts', accountRoutes);
+
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(clientDistPath));
+  app.get('*', (request, response, next) => {
+    if (request.path.startsWith('/api/')) return next();
+    return response.sendFile(clientIndexPath, (error) => {
+      if (error) next(error);
+    });
+  });
+}
 
 app.use((error, _request, response, _next) => {
   if (error.code === '28P01'
