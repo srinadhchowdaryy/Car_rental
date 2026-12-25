@@ -211,7 +211,7 @@ function AppShell({ user, page, setPage, onLogout, children }) {
         </div>
       </aside>
       <div className="workspace-main">
-        <header className="workspace-header"><div><p className="text-xs font-semibold uppercase tracking-[1.4px] text-[#839084]">WAYFARE / GARAGE</p><h1 className="mt-1 text-[21px] font-semibold">{activeTitle}</h1></div><div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-xs text-[#788378] sm:flex"><span className="h-2 w-2 rounded-full bg-[#78a653]" /> Single garage</span><span className="header-avatar">{user.email.slice(0, 1).toUpperCase()}</span></div></header>
+        <header className="workspace-header"><div><p className="text-xs font-semibold uppercase tracking-[1.4px] text-[#839084]">WAYFARE / GARAGE</p><h1 className="mt-1 text-[21px] font-semibold">{activeTitle}</h1></div><div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-xs text-[#788378] sm:flex"><span className="h-2 w-2 rounded-full bg-[#78a653]" /> Single garage</span><button className="mobile-signout" type="button" onClick={onLogout}><LogOut size={15} /><span>Sign out</span></button><span className="header-avatar">{user.email.slice(0, 1).toUpperCase()}</span></div></header>
         <nav className="mobile-nav" aria-label="Main navigation">{links.map(([key, title, Icon]) => <button key={key} className={page === key ? 'active' : ''} onClick={() => setPage(key)}><Icon size={16} /><span>{title}</span></button>)}</nav>
         <main className="content-area">{children}</main>
       </div>

@@ -79,6 +79,7 @@ button, input { font: inherit; }
 .workspace-main { min-height: 100vh; margin-left: 238px; }
 .workspace-header { position: sticky; z-index: 10; top: 0; display: flex; height: 70px; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e7e0; background: rgba(251, 252, 250, .96); padding: 0 32px; backdrop-filter: blur(8px); }
 .mobile-nav { display: none; }
+.mobile-signout { display: none; }
 .content-area { max-width: 1600px; margin: 0 auto; padding: 30px 32px 60px; }
 .page-stack { display: grid; gap: 19px; }
 .page-heading { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 15px; }
@@ -230,6 +231,7 @@ button, input { font: inherit; }
   .sidebar { display: none; }
   .workspace-main { margin-left: 0; }
   .workspace-header { height: 61px; padding: 0 16px; }
+  .mobile-signout { display: flex; align-items: center; gap: 5px; border: 1px solid var(--panel-border); border-radius: 4px; background: #fff; padding: 6px 8px; color: var(--brand-teal-dark); font-size: 11px; white-space: nowrap; }
   .mobile-nav { position: sticky; z-index: 9; top: 61px; display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid #e2e7e0; background: #fbfcfa; padding: 7px 10px; scrollbar-width: thin; }
   .mobile-nav button { display: flex; min-width: max-content; min-height: 34px; align-items: center; gap: 6px; border: 0; border-radius: 4px; background: transparent; padding: 0 9px; color: #6f7d71; font-size: 10px; }
   .mobile-nav button.active { background: #eaf0e7; color: #244734; font-weight: 700; }

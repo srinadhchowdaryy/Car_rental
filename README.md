@@ -22,7 +22,7 @@ The API listens on port 4000. Set `CLIENT_ORIGIN` if the frontend is served from
 
 ## Production Deployment
 
-The production API service also serves the built React client from the same origin. Build with `npm ci && npm run build --workspace client` and start with `npm run start --workspace server`. Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD` in the host environment. Run `npm run db:migrate --workspace server` and `npm run db:create-owner --workspace server` once from the deployed service. The client uses same-origin API paths in production, so `VITE_API_URL` is not required.
+The production API service also serves the built React client from the same origin. Build with `npm ci --include=dev && npm run build --workspace client` so Vite is installed even when `NODE_ENV=production`, and start with `npm run start --workspace server`. Set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD` in the host environment. Run `npm run db:migrate --workspace server` and `npm run db:create-owner --workspace server` once from the deployed service. The client uses same-origin API paths in production, so `VITE_API_URL` is not required.
 
 ## Android APK
 
